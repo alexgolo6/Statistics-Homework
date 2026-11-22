@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homework 7 - Bayes Theorem and Modes of Convergence</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 Arial,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px 60px}
+.student-info{text-align:right;font:.92rem "Courier New",monospace;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:12px}
+.student-info span{color:var(--green);font-weight:bold}
+.repo{text-align:right;margin-bottom:20px}
+.repo a{display:inline-block;background:var(--panel);color:var(--green);border:1px solid var(--green);padding:6px 14px;text-decoration:none;font:bold .9rem "Courier New",monospace}
+h1,h2{color:var(--green);font-family:"Courier New",monospace}
+h1{font-size:1.6rem;line-height:1.3}
+h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:5px;margin-top:30px}
+h3{font-size:1rem;margin:22px 0 7px}
+p{margin:9px 0}
+code{font-family:"Courier New",monospace;color:#7ee787;background:var(--panel);padding:1px 4px}
+.panel,.formula,.result{background:var(--panel);border:1px solid var(--border);padding:13px 15px;margin:13px 0;border-radius:4px}
+.formula{border-left:3px solid var(--green);overflow-x:auto;font-family:"Courier New",monospace}
+.muted,.small{color:var(--muted)}.small{font-size:.86rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{background:var(--panel);border:1px solid var(--border);color:var(--text)}
+.tabs button.active{background:#238636;border-color:#238636}
+button{font:inherit;color:var(--text);background:#238636;border:1px solid #238636;padding:8px 12px;cursor:pointer;font-weight:bold}
+button.secondary{background:var(--panel);border-color:var(--border)}
+.section{display:none}.section.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}
+td,th{border:1px solid var(--border);padding:7px 9px;text-align:left}
+th{color:var(--green);background:#111820}
+input{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px;width:100%;font:inherit}
+label{display:block;margin:9px 0 4px}
+.result b{color:var(--green)}
+.status{padding:10px 12px;background:var(--panel);border-left:3px solid var(--green);margin:12px 0}
+ul{padding-left:22px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:18px 12px 40px}h1{font-size:1.35rem}}
+</style>
+</head>
+<body><main>
+<div class="student-info">Student: <span>Alexandru Andrei Golosceapov</span> | Matricola: <span>2318384</span></div>
+<div class="repo"><a href="https://github.com/alexgolo6/Statistics-Homework" target="_blank" rel="noopener">Show GitHub repository</a></div>
+<h1>Homework 7: Bayes' Theorem and Modes of Convergence</h1>
+<p>In this homework I look at four ways in which random variables can converge, and at their role in the Law of Large Numbers (LLN) and the Central Limit Theorem (CLT). I also explain why √n appears in so many results. In the second part I explain conditional probability and Bayes' Theorem, and I use an example to show how a prior and a likelihood give a posterior.</p>
+
+<div class="tabs">
+<button class="active" onclick="showSection('convergence',this)">Part 1 - Convergence</button>
+<button onclick="showSection('bayes',this)">Part 2 - Bayes' Theorem</button>
+</div>
+
+<section id="convergence" class="section active">
+<h2>1. Modes of convergence</h2>
+<p>A sequence of random variables Xₙ can approach a limit X in different ways. I describe the four main ones.</p>
+
+<h3>1.1 Convergence in probability</h3>
+<p>Xₙ converges in probability to X if, for any small number ε &gt; 0, the probability that Xₙ is farther than ε from X goes to zero.</p>
+<div class="formula">P(|Xₙ − X| &gt; ε) → 0, for every ε &gt; 0</div>
+<p>So when n is large, it is very unlikely that Xₙ is far from X. For a given n some outcomes can still be far away; only the probability of this goes to zero.</p>
+<p>This is the Weak Law of Large Numbers: for independent observations with the same distribution and a finite mean μ, the sample mean gets close to μ in probability. (With a finite variance this is easy to prove with Chebyshev's inequality.)</p>
+<div class="formula">X̄ₙ = (X₁ + ... + Xₙ) / n &nbsp;&nbsp; and &nbsp;&nbsp; X̄ₙ → μ in probability</div>
+
+<h3>1.2 Almost sure convergence</h3>
+<p>Xₙ converges almost surely to X if the probability that the whole sequence converges to X is 1.</p>
+<div class="formula">P(lim<sub>n→∞</sub> Xₙ = X) = 1</div>
+<p>"Almost surely" means that the sequence can fail to converge only on a set of outcomes with probability 0. This is stronger than convergence in probability, because here I look at the whole sequence and not at one value of n at a time.</p>
+<p>The Strong Law of Large Numbers says that, under the usual assumptions (independent observations, same distribution, finite mean), the sample mean converges almost surely to μ. So with probability 1, the average of a real sequence of observations ends up at μ.</p>
+
+<h3>1.3 Mean-square convergence (L²)</h3>
+<p>Xₙ converges in mean square to X if the average squared error goes to zero.</p>
+<div class="formula">E[(Xₙ − X)²] → 0</div>
+<p>I square the error so that positive and negative errors do not cancel, and so that large errors count more. This mode is useful when the size of the error matters. In statistics the same idea is the Mean Squared Error (MSE) of an estimator θ̂:</p>
+<div class="formula">MSE(θ̂) = E[(θ̂ − θ)²] = Var(θ̂) + Bias(θ̂)²</div>
+<p>It is used to compare estimators. It also gives the LLN in mean square: for independent observations with variance σ², the sample mean has</p>
+<div class="formula">E[(X̄ₙ − μ)²] = Var(X̄ₙ) = σ²/n → 0</div>
+<p>so X̄ₙ converges to μ also in mean square.</p>
+
+<h3>1.4 Convergence in distribution</h3>
+<p>Xₙ converges in distribution to X if the cumulative distribution function Fₙ of Xₙ gets closer to the cumulative distribution function F of X at every point where F is continuous.</p>
+<div class="formula">Fₙ(x) → F(x), at every continuity point x of F</div>
+<p>Here I do not compare the random variables themselves, only their distributions. The Central Limit Theorem is the main example: for independent observations with the same distribution, mean μ and finite non-zero variance σ², the standardized sample mean converges in distribution to a standard normal variable:</p>
+<div class="formula">√n (X̄ₙ − μ) / σ &nbsp; →ᵈ &nbsp; N(0, 1)</div>
+<p>This is why the normal distribution is used so much in inference: even if the data are not normal, the distribution of the sample mean becomes close to normal when n is large.</p>
+
+<h2>2. Comparing the four modes</h2>
+<table>
+<tr><th>Mode</th><th>Main idea</th><th>Role or example</th></tr>
+<tr><td>In probability</td><td>The probability of a fixed-size error goes to zero.</td><td>Weak Law of Large Numbers; consistency of estimators.</td></tr>
+<tr><td>Almost sure</td><td>The sequence converges for almost every outcome.</td><td>Strong Law of Large Numbers.</td></tr>
+<tr><td>Mean-square (L²)</td><td>The expected squared error goes to zero.</td><td>Mean squared error of estimators; the sample mean converges to μ in mean square when σ² is finite.</td></tr>
+<tr><td>In distribution</td><td>The distributions approach a limiting distribution.</td><td>Central Limit Theorem and large-sample inference.</td></tr>
+</table>
+<p>The modes are related but they are not equivalent. Mean-square convergence implies convergence in probability, and so does almost sure convergence. Convergence in probability implies convergence in distribution. The opposite implications are false in general.</p>
+<p>This is how I remember them. Almost sure and in probability say that the sequence itself gets close to the limit (almost sure is the stronger one), mean square measures how big the error is on average, and in distribution only looks at the shape of the distribution. In the LLN it is the sample mean that gets close to μ, while in the CLT only the distribution of the standardized mean converges.</p>
+
+<h2>3. Why does √n appear?</h2>
+<p>The √n comes from adding independent variables. Let X₁, ..., Xₙ be independent with the same variance σ². The variance of the sum is the sum of the variances:</p>
+<div class="formula">Var(X₁ + ... + Xₙ) = nσ²</div>
+<p>The sample mean divides the sum by n. Dividing a random variable by a constant c divides its variance by c², so:</p>
+<div class="formula">Var(X̄ₙ) = Var((X₁ + ... + Xₙ)/n) = nσ²/n² = σ²/n</div>
+<p>Taking the square root, the standard error of the sample mean is:</p>
+<div class="formula">SD(X̄ₙ) = σ/√n</div>
+<p>This is the reason for the square root: the error shrinks like 1/√n and not like 1/n. To cut the standard error in half I need four times more data.</p>
+<table>
+<tr><th>Sample size (n)</th><th>Standard error</th></tr>
+<tr><td>25</td><td>σ / 5</td></tr>
+<tr><td>100</td><td>σ / 10</td></tr>
+<tr><td>400</td><td>σ / 20</td></tr>
+<tr><td>900</td><td>σ / 30</td></tr>
+</table>
+<p>In the CLT, multiplying X̄ₙ − μ by √n/σ is the same as dividing it by its standard error σ/√n (when σ is known):</p>
+<div class="formula">(X̄ₙ − μ) / (σ/√n) = √n(X̄ₙ − μ) / σ</div>
+<p>This quantity has variance 1. Without the factor, X̄ₙ − μ would simply go to 0.</p>
+<p>Independence matters because it makes the covariances between different observations equal to zero, and this is what makes the variances add. (Uncorrelated observations are enough for additive variances, but independence is the usual simple condition.) If the observations are dependent, the covariance terms change the variance and √n may not be the right factor.</p>
+<p>In statistical inference the same factor appears in standard errors, confidence intervals and tests. It tells me how fast the uncertainty about an average goes down when I collect more independent data.</p>
+<h2>4. Conclusion of Part 1</h2>
+<p>In this part I saw that the four modes of convergence describe different things: almost sure and in probability say that the sequence gets close to a limit (almost sure is the stronger one), mean square measures the average error, and in distribution looks only at the distribution. The LLN is about the sample mean getting close to μ, while the CLT is about the shape of the standardized mean. The √n comes from the fact that the variance of a sum of independent variables grows like n, so the variance of the average goes down like 1/n.</p>
+</section>
+
+<section id="bayes" class="section">
+<h2>5. Conditional probability</h2>
+<p>Conditional probability is the probability of an event A when I already know that another event B happened. The new information changes the set of outcomes I look at.</p>
+<div class="formula">P(A | B) = P(A ∩ B) / P(B), provided P(B) &gt; 0</div>
+<p>For example, in a class of 100 students, 60 study English and 45 of them pass an exam. If I choose a student and I know that he or she studies English, the probability of passing is:</p>
+<div class="formula">P(Pass | English) = 45 / 60 = 0.75 = 75%</div>
+<p>I divide by 60 because the condition tells me to look only at the students who study English.</p>
+
+<h2>6. Bayes' Theorem and Bayesian inference</h2>
+<p>Bayes' Theorem turns a conditional probability around: from P(B | A) I can get P(A | B). It lets me update the probability of a hypothesis after I observe something.</p>
+<div class="formula">P(A | B) = [P(B | A) × P(A)] / P(B)</div>
+<p>Bayesian inference uses three parts:</p>
+<div class="panel">
+<p><b>Prior probability:</b> P(A) is the probability of the hypothesis before the new observation. It contains what I assume at the start.</p>
+<p><b>Likelihood:</b> P(B | A) is how probable the observed data B would be if the hypothesis A were true.</p>
+<p><b>Posterior probability:</b> P(A | B) is the probability of the hypothesis after I take the observation into account.</p>
+</div>
+<p>The denominator P(B) is the probability of the data overall. For two hypotheses A and not-A it comes from the law of total probability:</p>
+<div class="formula">P(B) = P(B | A)P(A) + P(B | not A)P(not A)</div>
+<p>P(B) is the same for every hypothesis, so to compare hypotheses only the product matters: posterior ∝ likelihood × prior. P(B) just rescales the results so that the posterior probabilities add up to 1.</p>
+<p>The updating is the central idea. The posterior I get today can be used as the prior for the next observation, so the probability of the hypothesis changes step by step as new data arrive (I show this in 7.3).</p>
+
+<h2>7. Example: spam emails</h2>
+<p>Suppose that 20% of all emails are spam. A certain word appears in 90% of spam emails and also in 10% of normal emails. If an email contains this word, I want the probability that it is spam.</p>
+<table>
+<tr><th>Information</th><th>Probability</th></tr>
+<tr><td>Prior: email is spam, P(S)</td><td>0.20</td></tr>
+<tr><td>Prior: email is not spam, P(not S)</td><td>0.80</td></tr>
+<tr><td>Likelihood: word appears if spam, P(W | S)</td><td>0.90</td></tr>
+<tr><td>Likelihood: word appears if not spam, P(W | not S)</td><td>0.10</td></tr>
+</table>
+<p>First I calculate the probability that an email contains the word:</p>
+<div class="formula">P(W) = P(W | S)P(S) + P(W | not S)P(not S)<br>= (0.90 × 0.20) + (0.10 × 0.80)<br>= 0.18 + 0.08 = 0.26</div>
+<p>Then I apply Bayes' Theorem:</p>
+<div class="formula">P(S | W) = P(W | S)P(S) / P(W)<br>= (0.90 × 0.20) / 0.26<br>= 0.18 / 0.26 ≈ 0.6923</div>
+<div class="result"><b>Posterior probability: 69.23%</b><br>After seeing the word, the probability of spam goes from the prior 20% to about 69.23%.</div>
+<p>The word is not a proof of spam, because it also appears in 10% of normal emails.</p>
+
+<h3>7.1 Influence of the prior</h3>
+<p>With the same word and the same likelihoods, a different prior gives a different posterior:</p>
+<table>
+<tr><th>Prior P(S)</th><th>Posterior P(S | W)</th></tr>
+<tr><td>0.01</td><td>8.33%</td></tr>
+<tr><td>0.20</td><td>69.23%</td></tr>
+<tr><td>0.50</td><td>90.00%</td></tr>
+</table>
+<p>So the prior has a big influence. Someone who thinks that spam is rare reaches a different conclusion from someone who thinks it is common, even if they see the same data.</p>
+
+<h3>7.2 Influence of the likelihood</h3>
+<p>If the word also appeared in 30% of normal emails, so P(W | not S) = 0.30, then P(W) = 0.18 + 0.24 = 0.42 and P(S | W) = 0.18 / 0.42 ≈ 0.4286. A word that is common also in normal emails is a weaker sign of spam.</p>
+
+<h3>7.3 Updating with a second observation</h3>
+<p>Suppose the email also contains a second word W₂, which appears in 80% of spam emails and in 20% of normal emails. I assume that the two words are independent given the type of email. I use the previous posterior, 0.6923, as the new prior (so P(not S) = 0.3077):</p>
+<div class="formula">P(S | W, W₂) = (0.80 × 0.6923) / (0.80 × 0.6923 + 0.20 × 0.3077)<br>= 0.5538 / 0.6154 ≈ 0.90</div>
+<p>The probability of spam goes from 20% to 69.23% and then to 90%, one observation at a time.</p>
+
+<h2>8. Applications, advantages and limitations</h2>
+<h3>Applications</h3>
+<ul>
+<li><b>Spam filtering:</b> deciding if an email is spam from the words it contains.</li>
+<li><b>Medical testing:</b> updating the probability of a disease after a test result, using how common the disease is and how accurate the test is.</li>
+<li><b>Updating estimates:</b> any case where new evidence arrives over time.</li>
+</ul>
+<h3>Advantages</h3>
+<ul>
+<li>It combines prior information with new data in a clear way.</li>
+<li>Probabilities can be updated every time new observations arrive.</li>
+<li>It gives probabilities for hypotheses directly.</li>
+</ul>
+<h3>Limitations</h3>
+<ul>
+<li>The prior can change the conclusion, especially with little data (see 7.1).</li>
+<li>If the likelihood does not describe the real situation, the result can be misleading.</li>
+<li>A posterior probability depends on the model and the assumptions. It is not certainty and it is not proof of causation.</li>
+</ul>
+
+<h2>9. Conclusion of Part 2 and of the homework</h2>
+<p>In this part I used Bayes' Theorem to update a probability with new evidence. The spam example showed that the result depends on the prior and on the likelihood, and that every new observation can change the conclusion.</p>
+<p>Looking at both parts together, I see a common idea: in statistics I always work with uncertainty, and more data reduces it. In Part 1 this appears as the standard error σ/√n, which goes down when n grows. In Part 2 it appears as the posterior probability, which is updated with every new observation. The convergence theorems tell me what happens to an estimate when n becomes large, while Bayes' Theorem tells me how to update my probabilities with the data I already have.</p>
+</section>
+
+
+</main>
+<script>
+function showSection(id,button){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+}
+</script>
+</body></html>
