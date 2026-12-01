@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homework 8 - Correlation and Regression</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 Arial,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px 60px}
+.student-info{text-align:right;font:.92rem "Courier New",monospace;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:12px}
+.student-info span{color:var(--green);font-weight:bold}
+.repo{text-align:right;margin-bottom:20px}
+.repo a{display:inline-block;background:var(--panel);color:var(--green);border:1px solid var(--green);padding:6px 14px;text-decoration:none;font:bold .9rem "Courier New",monospace}
+h1,h2{color:var(--green);font-family:"Courier New",monospace}
+h1{font-size:1.6rem;line-height:1.3}
+h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:5px;margin-top:30px}
+h3{font-size:1rem;margin:22px 0 7px}
+p{margin:9px 0}
+code{font-family:"Courier New",monospace;color:#7ee787;background:var(--panel);padding:1px 4px}
+.panel,.formula,.result{background:var(--panel);border:1px solid var(--border);padding:13px 15px;margin:13px 0;border-radius:4px}
+.formula{border-left:3px solid var(--green);overflow-x:auto;font-family:"Courier New",monospace}
+.muted,.small{color:var(--muted)}.small{font-size:.86rem}
+button{font:inherit;color:var(--text);background:#238636;border:1px solid #238636;padding:8px 12px;cursor:pointer;font-weight:bold}
+button.secondary{background:var(--panel);border-color:var(--border)}
+.section{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}
+td,th{border:1px solid var(--border);padding:7px 9px;text-align:left}
+th{color:var(--green);background:#111820}
+textarea{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:10px;width:100%;font: .95rem/1.5 "Courier New",monospace;min-height:110px}
+.result b{color:var(--green)}
+.status{padding:10px 12px;background:var(--panel);border-left:3px solid var(--green);margin:12px 0}
+ul{padding-left:22px}
+canvas{width:100%;max-width:100%;height:auto;background:#0d1117;border:1px solid var(--border);border-radius:4px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:18px 12px 40px}h1{font-size:1.35rem}}
+</style>
+</head>
+<body><main>
+<div class="student-info">Student: <span>Alexandru Andrei Golosceapov</span> | Matricola: <span>2318384</span></div>
+<div class="repo"><a href="https://github.com/alexgolo6/Statistics-Homework" target="_blank" rel="noopener">Show GitHub repository</a></div>
+<h1>Homework 8: Correlation and Regression</h1>
+<p>In this homework I explain how correlation and regression are connected. I find both regression lines for a small dataset, I check that r is the geometric average of the two regression slopes, and I prove that independence implies zero correlation.</p>
+
+<section id="theory" class="section">
+<h2>1. Correlation</h2>
+<p>Correlation describes the direction and strength of a <b>linear relationship</b> between two variables. The Pearson correlation coefficient is usually written as <code>r</code> (or <code>ρ</code> for a population).</p>
+<div class="formula">r = Cov(X,Y) / (σ<sub>X</sub> σ<sub>Y</sub>)</div>
+<p>The value of <code>r</code> is always between −1 and 1:</p>
+<table>
+<tr><th>Value of r</th><th>Interpretation</th></tr>
+<tr><td>Close to +1</td><td>Strong positive linear relationship: when X increases, Y tends to increase.</td></tr>
+<tr><td>Close to −1</td><td>Strong negative linear relationship: when X increases, Y tends to decrease.</td></tr>
+<tr><td>Close to 0</td><td>Little or no linear relationship. A nonlinear relationship may still exist.</td></tr>
+</table>
+<p>Correlation does not prove causation. For example, two variables can move together because of a third variable, or simply because of coincidence.</p>
+
+<h2>2. Regression and its relationship with correlation</h2>
+<p>Regression describes a relationship using an equation. In simple linear regression, the line is chosen to minimize the sum of squared vertical differences (residuals) between the observed Y values and the values predicted by the line.</p>
+<div class="formula">Regression of Y on X: &nbsp; ŷ = a + b x</div>
+<p>Here <code>b</code> is the slope and <code>a</code> is the intercept. To find them, I minimize the sum of squared residuals:</p>
+<div class="formula">S(a,b) = Σ (y<sub>i</sub> − a − b x<sub>i</sub>)²</div>
+<p>Setting the derivative with respect to <code>a</code> equal to zero gives <code>Σ (y<sub>i</sub> − a − b x<sub>i</sub>) = 0</code>, which means <code>ȳ = a + b x̄</code>. So the line goes through <code>(x̄, ȳ)</code> and:</p>
+<div class="formula">a = ȳ − b x̄</div>
+<p>Setting the derivative with respect to <code>b</code> equal to zero gives <code>Σ x<sub>i</sub> (y<sub>i</sub> − a − b x<sub>i</sub>) = 0</code>. I replace <code>a</code> with <code>ȳ − b x̄</code> and use <code>Σ (x<sub>i</sub> − x̄) = 0</code> and <code>Σ (y<sub>i</sub> − ȳ) = 0</code>. The result is:</p>
+<div class="formula">b = Σ (x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / Σ (x<sub>i</sub> − x̄)² = Cov(X,Y) / Var(X)</div>
+<p>The regression of X on Y reverses the roles of the variables:</p>
+<div class="formula">x̂ = c + d y &nbsp;&nbsp;&nbsp; d = Cov(X,Y) / Var(Y) &nbsp;&nbsp;&nbsp; c = x̄ − d ȳ</div>
+<p>Both regression lines pass through the point of averages <code>(x̄, ȳ)</code>. Correlation tells us how strong and in which direction the linear relationship is, while regression gives an equation that can be used to estimate one variable from the other.</p>
+<h3>Relationship with the correlation coefficient</h3>
+<p>Since <code>r = Cov(X,Y) / (σ<sub>X</sub> σ<sub>Y</sub>)</code>, the two slopes can be written with r:</p>
+<div class="formula">b = r σ<sub>Y</sub> / σ<sub>X</sub> &nbsp;&nbsp;&nbsp; d = r σ<sub>X</sub> / σ<sub>Y</sub></div>
+<p>If I multiply them, the standard deviations cancel:</p>
+<div class="formula">b · d = [Cov(X,Y) / Var(X)] · [Cov(X,Y) / Var(Y)] = Cov(X,Y)² / (Var(X) Var(Y)) = r²</div>
+<p>So <code>r</code> is the geometric average of the two slopes, up to its sign. The numbers b, d and r always have the same sign, because they all have the sign of Cov(X,Y). This is what I check in the next section.</p>
+<div class="status">The two regression lines are not usually the same line written in reverse. Each one minimizes a different set of squared errors: vertical errors for Y on X, and horizontal errors for X on Y.</div>
+</section>
+
+<section id="example" class="section">
+<h2>3. Calculating both regression lines</h2>
+<p>Consider the following dataset of five observations:</p>
+<table>
+<tr><th>Observation</th><th>X</th><th>Y</th><th>X − x̄</th><th>Y − ȳ</th><th>(X − x̄)(Y − ȳ)</th></tr>
+<tr><td>1</td><td>1</td><td>2</td><td>−2</td><td>−3</td><td>6</td></tr>
+<tr><td>2</td><td>2</td><td>5</td><td>−1</td><td>0</td><td>0</td></tr>
+<tr><td>3</td><td>3</td><td>4</td><td>0</td><td>−1</td><td>0</td></tr>
+<tr><td>4</td><td>4</td><td>8</td><td>1</td><td>3</td><td>3</td></tr>
+<tr><td>5</td><td>5</td><td>6</td><td>2</td><td>1</td><td>2</td></tr>
+<tr><th>Sum</th><th>15</th><th>25</th><th>0</th><th>0</th><th>11</th></tr>
+</table>
+<p>The means are:</p>
+<div class="formula">x̄ = 15 / 5 = 3 &nbsp;&nbsp;&nbsp;&nbsp; ȳ = 25 / 5 = 5</div>
+<p>I divide by n for the covariance and the variances. Dividing by n − 1 instead gives the same slopes and the same r:</p>
+<div class="formula">Cov(X,Y) = 11 / 5 = 2.2<br>Var(X) = [4 + 1 + 0 + 1 + 4] / 5 = 2<br>Var(Y) = [9 + 0 + 1 + 9 + 1] / 5 = 4</div>
+<h3>3.1 Regression of Y on X</h3>
+<div class="formula">b = Cov(X,Y) / Var(X) = 2.2 / 2 = 1.1<br>a = ȳ − b x̄ = 5 − (1.1 × 3) = 1.7</div>
+<div class="result"><b>First regression line:</b><br>ŷ = 1.7 + 1.1x</div>
+<h3>3.2 Regression of X on Y</h3>
+<div class="formula">d = Cov(X,Y) / Var(Y) = 2.2 / 4 = 0.55<br>c = x̄ − d ȳ = 3 − (0.55 × 5) = 0.25</div>
+<div class="result"><b>Second regression line:</b><br>x̂ = 0.25 + 0.55y</div>
+<p>To draw both lines in the same (x, y) plane, I solve the second line for y: <code>y = (x − 0.25) / 0.55 ≈ −0.4545 + 1.8182x</code>. It is steeper than the first line, and both lines cross at <code>(x̄, ȳ) = (3, 5)</code>.</p>
+<h3>3.3 Correlation coefficient and geometric average</h3>
+<div class="formula">r = Cov(X,Y) / √[Var(X)Var(Y)]<br>= 2.2 / √(2 × 4) = 2.2 / 2.8284 ≈ 0.7778</div>
+<p>This time the two slopes are different (1.1 and 0.55), so the check is not trivial. Their geometric average is:</p>
+<div class="formula">√(b × d) = √(1.1 × 0.55) = √0.605 ≈ 0.7778 = r</div>
+<p>So the relationship holds here. As shown in section 2, <code>b × d = r²</code> in general, so the geometric average of the slopes is <code>|r|</code>. It equals <code>r</code> when the correlation is positive. When the correlation is negative, both slopes are negative and <code>r</code> has the same sign.</p>
+<canvas id="plot" width="900" height="280" aria-label="Scatterplot and the two regression lines"></canvas>
+<p class="small">The dots show the five observations. The blue line is the regression of Y on X and the orange line is the regression of X on Y, written as y in terms of x.</p>
+</section>
+
+<section id="calculator" class="section">
+<h2>4. Additional dataset calculation</h2>
+<p>I use this calculator to check the calculations with any other dataset. Enter one pair of values per line, with X and Y separated by a comma. Use at least two pairs, and neither variable can be constant.</p>
+<div class="panel">
+<label for="data">Dataset (X,Y)</label>
+<textarea id="data">1,2
+2,5
+3,4
+4,8
+5,6</textarea>
+<p><button onclick="calculate()">Calculate regression</button> <button class="secondary" onclick="resetData()">Restore example</button></p>
+<div id="calcResult" class="result" aria-live="polite">The example dataset is ready. Press Calculate regression to see the results.</div>
+</div>
+<p class="small">The calculator divides by n. Dividing by n − 1 instead gives the same slopes and the same r.</p>
+</section>
+
+<section id="proof" class="section">
+<h2>5. Independence implies uncorrelation</h2>
+<p>Two random variables X and Y are independent if knowing the value of one does not change the probability distribution of the other. For discrete variables this means <code>P(X = x, Y = y) = P(X = x) P(Y = y)</code> for all x and y. From this I get the key step of the proof, the expectation of a product:</p>
+<div class="formula">E[XY] = ΣΣ x y P(X = x, Y = y)<br>= ΣΣ x y P(X = x) P(Y = y)<br>= (Σ x P(X = x)) (Σ y P(Y = y)) = E[X]E[Y]</div>
+<p>For continuous variables the calculation is the same, with integrals and densities. I assume that X and Y have finite variances, so that all the expectations exist.</p>
+<p>By definition, covariance is:</p>
+<div class="formula">Cov(X,Y) = E[(X − E[X])(Y − E[Y])]</div>
+<p>Expanding the product gives:</p>
+<div class="formula">Cov(X,Y) = E[XY − X E[Y] − Y E[X] + E[X]E[Y]]<br>= E[XY] − E[X]E[Y] − E[Y]E[X] + E[X]E[Y]<br>= E[XY] − E[X]E[Y]</div>
+<p>Because X and Y are independent, <code>E[XY] = E[X]E[Y]</code>. Substituting this into the covariance formula:</p>
+<div class="formula">Cov(X,Y) = E[X]E[Y] − E[X]E[Y] = 0</div>
+<div class="result"><b>Conclusion:</b> If X and Y are independent and have finite, positive variances, then Cov(X,Y) = 0. Therefore their Pearson correlation is r = 0, so they are uncorrelated.</div>
+<p>The reverse is not true: zero correlation only means that there is no linear association. For example, let X be uniform on {−1, 0, 1} and Y = X². Then E[X] = 0 and E[XY] = E[X³] = 0, so Cov(X,Y) = E[XY] − E[X]E[Y] = 0. But Y is completely determined by X, so they are not independent. For instance, P(X = 1, Y = 1) = 1/3, while P(X = 1) P(Y = 1) = 1/3 · 2/3 = 2/9.</p>
+<h2>6. Conclusion</h2>
+<p>In this homework I saw that regression gives the equation of a line, while correlation measures the direction and strength of the linear relationship. The two slopes multiply to r², so r is their geometric average (up to the sign), and I checked this on a dataset where the two slopes are different. I also proved that independent variables are always uncorrelated, but that uncorrelated variables are not always independent.</p>
+</section>
+</main>
+<script>
+const exampleData=[[1,2],[2,5],[3,4],[4,8],[5,6]];
+function stats(data){
+ const n=data.length, mx=data.reduce((s,p)=>s+p[0],0)/n, my=data.reduce((s,p)=>s+p[1],0)/n;
+ let sxx=0,syy=0,sxy=0,sx2=0,sy2=0;
+ data.forEach(([x,y])=>{sxx+=(x-mx)**2;syy+=(y-my)**2;sxy+=(x-mx)*(y-my);sx2+=x*x;sy2+=y*y;});
+ const vx=sxx/n,vy=syy/n,cov=sxy/n;
+ if(sxx<=1e-20*sx2||syy<=1e-20*sy2) throw new Error("Both variables must change from one observation to the next: a constant X or Y has no defined regression slope or correlation.");
+ const b=cov/vx,a=my-b*mx,d=cov/vy,c=mx-d*my,r=cov/Math.sqrt(vx*vy);
+ return {n,mx,my,vx,vy,cov,a,b,c,d,r,gm:Math.sqrt(b*d)};
+}
+function calculate(){
+ const out=document.getElementById('calcResult');
+ try{
+  const lines=document.getElementById('data').value.trim().split(/\n+/);
+  const data=lines.map((line,i)=>{
+   const parts=line.trim().split(/[,\s;]+/).filter(Boolean);
+   if(parts.length!==2) throw new Error("Line "+(i+1)+" must contain exactly two values, for example: 1,2");
+   const pair=parts.map(Number);
+   if(!pair.every(Number.isFinite)) throw new Error("Line "+(i+1)+" contains a value that is not a valid number.");
+   return pair;
+  });
+  if(data.length<2) throw new Error("Please enter at least two observations.");
+  const s=stats(data);
+  out.innerHTML='<b>Number of observations:</b> '+s.n+
+   '<br><b>Means:</b> x̄ = '+s.mx.toFixed(4)+', ȳ = '+s.my.toFixed(4)+
+   '<br><b>Covariance:</b> '+s.cov.toFixed(4)+
+   '<br><b>Variance:</b> Var(X) = '+s.vx.toFixed(4)+', Var(Y) = '+s.vy.toFixed(4)+
+   '<br><br><b>Regression of Y on X:</b> ŷ = '+s.a.toFixed(4)+' + ('+s.b.toFixed(4)+')x'+
+   '<br><b>Regression of X on Y:</b> x̂ = '+s.c.toFixed(4)+' + ('+s.d.toFixed(4)+')y'+
+   '<br><b>Pearson correlation:</b> r = '+s.r.toFixed(4)+
+   '<br><b>Geometric average of slopes:</b> √(b × d) = '+s.gm.toFixed(4)+
+   '<br><b>Check:</b> b × d = '+(s.b*s.d).toFixed(4)+'; r² = '+(s.r*s.r).toFixed(4)+
+   '<br><span class="small">The geometric average is |r|. It equals r for positive correlation; for negative correlation it has the opposite sign.</span>';
+  drawPlot(data,s);
+ }catch(e){out.textContent="Could not calculate: "+e.message;}
+}
+function resetData(){
+ document.getElementById('data').value=exampleData.map(p=>p.join(',')).join('\n');
+ calculate();
+}
+function drawPlot(data,s){
+ const canvas=document.getElementById('plot'),ctx=canvas.getContext('2d');
+ const w=canvas.width,h=canvas.height,pad=45;
+ ctx.clearRect(0,0,w,h);
+ const xs=data.map(p=>p[0]),ys=data.map(p=>p[1]);
+ const xmin=Math.min(...xs)-.5,xmax=Math.max(...xs)+.5,ymin=Math.min(...ys)-.8,ymax=Math.max(...ys)+.8;
+ const px=x=>pad+(x-xmin)/(xmax-xmin)*(w-2*pad);
+ const py=y=>h-pad-(y-ymin)/(ymax-ymin)*(h-2*pad);
+ ctx.strokeStyle='#30363d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,pad);ctx.lineTo(pad,h-pad);ctx.lineTo(w-pad,h-pad);ctx.stroke();
+ ctx.fillStyle='#8b949e';ctx.font='14px Arial';ctx.fillText('X',w-pad+12,h-pad+4);ctx.fillText('Y',pad-24,pad-12);
+ ctx.save();ctx.beginPath();ctx.rect(pad,pad,w-2*pad,h-2*pad);ctx.clip();
+ ctx.strokeStyle='#58a6ff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px(xmin),py(s.a+s.b*xmin));ctx.lineTo(px(xmax),py(s.a+s.b*xmax));ctx.stroke();
+ ctx.strokeStyle='#f0883e';ctx.lineWidth=3;ctx.beginPath();
+ if(s.d===0){ctx.moveTo(px(s.c),py(ymin));ctx.lineTo(px(s.c),py(ymax));}
+ else{ctx.moveTo(px(xmin),py((xmin-s.c)/s.d));ctx.lineTo(px(xmax),py((xmax-s.c)/s.d));}
+ ctx.stroke();ctx.restore();
+ ctx.fillStyle='#3fb950';data.forEach(([x,y])=>{ctx.beginPath();ctx.arc(px(x),py(y),6,0,Math.PI*2);ctx.fill();});
+}
+calculate();
+</script>
+</body></html>
