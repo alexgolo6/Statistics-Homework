@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homework 9 - Poisson Process, Regression and Cauchy-Schwarz</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 Arial,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px 60px}.student{text-align:right;font:.92rem "Courier New",monospace;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px}
+.student b{color:var(--green)}.repo{text-align:right;margin:14px 0 20px}.repo a{color:var(--green);border:1px solid var(--green);padding:6px 14px;text-decoration:none;font:bold .9rem "Courier New",monospace}
+h1,h2{color:var(--green);font-family:"Courier New",monospace}h1{font-size:1.5rem}h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:5px;margin-top:30px}
+h3{font-size:1rem;margin:22px 0 7px}p{margin:9px 0}code{color:#7ee787;background:var(--panel);padding:1px 4px}
+.panel,.formula,.result{background:var(--panel);border:1px solid var(--border);padding:13px 15px;margin:13px 0;border-radius:4px}
+.formula{border-left:3px solid var(--green);overflow-x:auto;font-family:"Courier New",monospace}.result b{color:var(--green)}
+.small{color:var(--muted);font-size:.88rem}button{font:inherit;color:var(--text);background:#238636;border:1px solid #238636;padding:8px 12px;cursor:pointer;font-weight:bold}
+button.secondary{background:var(--panel);border-color:var(--border)}input,textarea{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px;font:inherit;max-width:100%}
+textarea{width:100%;min-height:100px;font:.95rem/1.5 "Courier New",monospace}label{display:block;color:var(--muted);font-size:.9rem;margin:7px 0 3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}
+td,th{border:1px solid var(--border);padding:7px 9px;text-align:left}th{color:var(--green);background:#111820}
+canvas{display:block;width:100%;height:270px;background:#0d1117;border:1px solid var(--border);margin:10px 0}
+.status{padding:10px 12px;background:var(--panel);border-left:3px solid var(--green);margin:12px 0}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:18px 12px 40px}h1{font-size:1.3rem}}
+</style></head><body><main>
+<div class="student">Student: <b>Alexandru Andrei Golosceapov</b> | Matricola: <b>2318384</b></div>
+<div class="repo"><a href="https://github.com/alexgolo6/Statistics-Homework" target="_blank" rel="noopener">Show GitHub repository</a></div>
+<h1>Homework 9: Poisson Process, Polynomial Regression and Cauchy–Schwarz</h1>
+<p>In this homework I study the Poisson process and its arrival times, I extend the regression model from a straight line to a parabola, and I prove the Cauchy–Schwarz inequality (with Hölder's inequality as an optional extension).</p>
+
+<h2>1. Poisson process: arrival times and interarrival times</h2>
+<p>A Poisson process with rate <code>λ &gt; 0</code> is a counting process <code>N(t)</code> that describes the number of events occurring up to time <code>t</code>. It starts at zero, has independent and stationary increments, and the number of events in an interval of length t follows a Poisson distribution with parameter λt.</p>
+<div class="formula">P(N(t) = k) = e<sup>−λt</sup>(λt)<sup>k</sup> / k!, &nbsp; k = 0,1,2,...</div>
+<p>The rate λ is the average number of arrivals per unit of time. The average time between consecutive arrivals is 1/λ.</p>
+<h3>1.1 Interarrival times have an exponential distribution</h3>
+<p>Let X₁ be the waiting time until the first arrival. The first arrival happens after time t exactly when no event has occurred by time t.</p>
+<div class="formula">P(X₁ &gt; t) = P(N(t) = 0) = e<sup>−λt</sup>, &nbsp; t ≥ 0</div>
+<p>Therefore, the cumulative distribution function and density are:</p>
+<div class="formula">F<sub>X₁</sub>(t) = 1 − e<sup>−λt</sup><br>f<sub>X₁</sub>(t) = λe<sup>−λt</sup>, &nbsp; t ≥ 0</div>
+<p>The same argument works for the next interarrival times. Take the second one, X₂, and suppose that the first arrival happened at time s. The second arrival comes after s + t exactly when there are no events in the interval (s, s + t]:</p>
+<div class="formula">P(X₂ &gt; t | X₁ = s) = P(N(s + t) − N(s) = 0) = e<sup>−λt</sup></div>
+<p>This uses two properties of the process. The event {X₁ = s} depends only on what happens up to time s, so it is independent of the number of events after s (independent increments). The number of events in an interval of length t has a Poisson(λt) distribution whatever the starting point (stationary increments). The result does not depend on s, so X₂ is independent of X₁ and has the same Exp(λ) distribution. (I treat the conditioning on X₁ = s in an informal way here; it can be made rigorous with densities.) Repeating the argument for each following arrival, all the interarrival times X₁, X₂, ... are independent Exp(λ) random variables.</p>
+<h3>1.2 Arrival times have a Gamma (Erlang) distribution</h3>
+<p>Let Tₙ be the time of the nth arrival. It is the sum of the first n interarrival times:</p>
+<div class="formula">Tₙ = X₁ + X₂ + ... + Xₙ</div>
+<p>Since Tₙ is the sum of n independent Exp(λ) random variables, it has a Gamma distribution with shape n and rate λ (called an Erlang distribution when n is an integer). Its density and CDF are:</p>
+<div class="formula">f<sub>Tₙ</sub>(t) = λⁿt<sup>n−1</sup>e<sup>−λt</sup> / (n−1)!, &nbsp; t ≥ 0<br>F<sub>Tₙ</sub>(t) = 1 − e<sup>−λt</sup> Σ<sub>k=0</sub><sup>n−1</sup>(λt)<sup>k</sup>/k!</div>
+<p>To prove these formulas I use the counting process. The nth arrival has occurred by time t exactly when at least n events have occurred by time t, so:</p>
+<div class="formula">P(Tₙ ≤ t) = P(N(t) ≥ n) = 1 − Σ<sub>k=0</sub><sup>n−1</sup> e<sup>−λt</sup>(λt)<sup>k</sup>/k!</div>
+<p>This is the CDF above. Differentiating it, the terms of the sums cancel in pairs and only the last one remains:</p>
+<div class="formula">f<sub>Tₙ</sub>(t) = λe<sup>−λt</sup> Σ<sub>k=0</sub><sup>n−1</sup>(λt)<sup>k</sup>/k! − λe<sup>−λt</sup> Σ<sub>k=1</sub><sup>n−1</sup>(λt)<sup>k−1</sup>/(k−1)! = λⁿt<sup>n−1</sup>e<sup>−λt</sup> / (n−1)!</div>
+<h3>1.3 Simulation and comparison with theory</h3>
+<p>I simulate each path directly from the definition of the process. I divide time into very small steps of length dt = 0.002/λ, and in every step an arrival occurs with probability λ·dt, independently of the other steps. I do not use the exponential distribution anywhere in the simulation, so the comparison with the theory is a real check and not a consequence of how the paths are built. The time steps make the simulation an approximation of continuous time, but with this dt the error is about 0.1%, much smaller than the sampling error.</p>
+<p>For each path I record the times of the first three arrivals and the three interarrival times. I start with λ = 2 and compare the empirical distributions with the theoretical exponential and Gamma densities.</p>
+<div class="panel"><div class="grid"><div><label for="lambda">Rate λ (arrivals per time unit)</label><input id="lambda" type="number" min=".1" max="10" step=".1" value="2"></div><div><label for="runs">Number of simulated paths</label><input id="runs" type="number" min="500" max="30000" step="500" value="5000"></div></div>
+<p><button onclick="runPoisson()">Run simulation</button></p><div id="poissonStats" class="result">Run the simulation to compare empirical and theoretical values.</div>
+<h3>Interarrival time: empirical and theoretical density</h3><canvas id="interCanvas" width="900" height="270"></canvas>
+<h3>Time of the first arrival (T₁)</h3><canvas id="arrival1Canvas" width="900" height="270"></canvas>
+<h3>Time of the second arrival (T₂)</h3><canvas id="arrival2Canvas" width="900" height="270"></canvas>
+<h3>Time of the third arrival (T₃)</h3><canvas id="arrival3Canvas" width="900" height="270"></canvas>
+<p class="small">Bars show simulated density estimates; the curves show the corresponding theoretical Gamma densities. For T₁, the Gamma distribution is the exponential distribution. Differences are expected with a finite number of simulated paths.</p></div>
+<div class="status">Theoretical moments: an interarrival time has mean 1/λ and variance 1/λ². The nth arrival time has mean n/λ and variance n/λ².</div>
+
+<h2>2. Regression using a parabola</h2>
+<p>A straight line may not describe a curved relationship between X and Y, so I add the square of X to the model:</p>
+<div class="formula">ŷ = a + bx + cx²</div>
+<p>As in the linear case, I choose a, b and c to minimize the sum of squared residuals:</p>
+<div class="formula">SSE = Σ [yᵢ − (a + bxᵢ + cxᵢ²)]²</div>
+<p>Differentiating with respect to the three coefficients and setting the derivatives equal to zero gives the normal equations:</p>
+<div class="formula">na + bΣxᵢ + cΣxᵢ² = Σyᵢ<br>aΣxᵢ + bΣxᵢ² + cΣxᵢ³ = Σxᵢyᵢ<br>aΣxᵢ² + bΣxᵢ³ + cΣxᵢ⁴ = Σxᵢ²yᵢ</div>
+<p>Solving this system gives the least-squares coefficients. The fitted curve is a parabola, or a straight line in the special case c = 0.</p>
+<h3>2.1 Coefficient of determination R²</h3>
+<p>The coefficient of determination measures the proportion of the variation in Y explained by the fitted model:</p>
+<div class="formula">R² = 1 − SSE/SST, &nbsp; SST = Σ(yᵢ − ȳ)²</div>
+<p>For a least-squares model that includes an intercept, R² is the squared Pearson correlation between the observed Y values and the fitted values Ŷ. However, for a quadratic model it is not generally equal to the square of the Pearson correlation between X and Y.</p>
+<table><tr><th>Linear regression</th><th>Quadratic regression</th></tr>
+<tr><td>Model: ŷ = a + bx</td><td>Model: ŷ = a + bx + cx²</td></tr>
+<tr><td>With an intercept and one predictor, R² = r(X,Y)².</td><td>R² is generally not r(X,Y)² because the model also uses X².</td></tr>
+<tr><td>Measures the fit of a straight line.</td><td>Measures the fit of a curve and can capture a nonlinear pattern.</td></tr></table>
+<p>Another difference is how the two R² values compare. A straight line is the special case c = 0 of the parabola, so the best parabola always fits at least as well as the best line:</p>
+<div class="formula">R²(quadratic) ≥ R²(linear) = r(X,Y)²</div>
+<p>The two sides are equal exactly when the fitted coefficient c is zero (this assumes at least three different X values, so that the least-squares fit is unique). If the two R² values were equal, the two models would have the same SSE, and since the best fit is unique, the parabola would have to be the line itself.</p>
+<p>For example, consider symmetric X values and Y = X². The Pearson correlation between X and Y is zero, even though a quadratic model fits the data perfectly. In this case, R² = 1 while r(X,Y)² = 0.</p>
+<div class="status"><b>When can they coincide?</b> Only when the fitted quadratic coefficient is zero (c = 0), because then the best parabola is the best straight line and the usual simple-regression identity applies. This happens, for example, when the data lie exactly on a line. In every other case adding x² makes R² strictly larger than r(X,Y)².</div>
+<h3>2.2 A numerical example</h3>
+<p>Consider the dataset used below, where the observed values follow Y = X²:</p>
+<table><tr><th>X</th><th>−3</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>
+<tr><th>Y</th><td>9</td><td>4</td><td>1</td><td>0</td><td>1</td><td>4</td><td>9</td></tr></table>
+<p>The averages are x̄ = 0 and ȳ = 4. By symmetry, the covariance between X and Y is zero, so the linear regression line is ŷ = 4 and its R² is 0.</p>
+<p>For the quadratic model, the data fit the equation exactly:</p>
+<div class="formula">ŷ = 0 + 0x + 1x² = x²</div>
+<p>Therefore, the residual sum of squares is SSE = 0 and the total sum of squares is SST = 84. The coefficient of determination is:</p>
+<div class="formula">R² = 1 − SSE/SST = 1 − 0/84 = 1</div>
+<p>In this dataset, r(X,Y) = 0, so r² = 0, while the quadratic R² is 1. This gives a direct example showing that quadratic R² is not generally equal to the square of the Pearson correlation between X and Y.</p>
+<h3>2.3 Try another quadratic regression dataset</h3>
+<p>Enter one X,Y pair per line. The calculator fits a straight line and a quadratic curve, then compares their R² values with the squared Pearson correlation.</p>
+<div class="panel"><label for="regData">Dataset (X,Y)</label><textarea id="regData">-3,9
+-2,4
+-1,1
+0,0
+1,1
+2,4
+3,9</textarea>
+<p><button onclick="calculateRegression()">Calculate regression</button> <button class="secondary" onclick="resetRegression()">Restore example</button></p>
+<div id="regResult" class="result">Calculate to see the fitted coefficients and R² comparison.</div><canvas id="regCanvas" width="900" height="300"></canvas>
+<p class="small">The example follows Y = X². It illustrates how a nonlinear relationship can have a high quadratic R² even when the Pearson correlation between X and Y is zero.</p></div>
+
+<h2>3. Cauchy–Schwarz inequality</h2>
+<p>For any two real vectors x and y of the same finite dimension, the Cauchy–Schwarz inequality states:</p>
+<div class="formula">|x · y| ≤ ‖x‖ ‖y‖</div>
+<p>The dot product is x · y = Σxᵢyᵢ, and the Euclidean norm is ‖x‖ = √(Σxᵢ²).</p>
+<h3>3.1 Proof</h3>
+<p>If y is the zero vector, the inequality is immediate. Otherwise, for every real number t, the squared norm of x − ty cannot be negative:</p>
+<div class="formula">‖x − ty‖² ≥ 0</div>
+<p>Expanding gives a quadratic expression in t:</p>
+<div class="formula">‖x‖² − 2t(x · y) + t²‖y‖² ≥ 0</div>
+<p>Since this expression is non-negative for every real t, its discriminant cannot be positive:</p>
+<div class="formula">[−2(x · y)]² − 4‖y‖²‖x‖² ≤ 0</div>
+<p>After simplifying:</p>
+<div class="formula">4(x · y)² ≤ 4‖x‖²‖y‖²<br>(x · y)² ≤ ‖x‖²‖y‖²<br>|x · y| ≤ ‖x‖‖y‖</div>
+<p>For the equality case, suppose that |x · y| = ‖x‖‖y‖. Then the discriminant is zero, so the quadratic in t has a real root t₀, which means ‖x − t₀y‖² = 0 and therefore x = t₀y. Conversely, if x = ty for some t, both sides are equal.</p>
+<div class="result"><b>Conclusion:</b> The inequality is proved. Equality holds exactly when the two vectors are linearly dependent (or one of them is zero).</div>
+<h3>3.2 Connection with the normalization of correlation</h3>
+<p>For a dataset, define the centered vectors uᵢ = xᵢ − x̄ and vᵢ = yᵢ − ȳ. Pearson's correlation can be written as:</p>
+<div class="formula">r = Σuᵢvᵢ / √[(Σuᵢ²)(Σvᵢ²)]</div>
+<p>Applying Cauchy–Schwarz to these centered vectors gives:</p>
+<div class="formula">|Σuᵢvᵢ| ≤ √[(Σuᵢ²)(Σvᵢ²)]</div>
+<p>Dividing by the denominator, when both variables have non-zero variance, proves:</p>
+<div class="formula">|r| ≤ 1</div>
+<p>This explains why Pearson's correlation coefficient is always between −1 and 1.</p>
+
+<h3>3.3 Hölder's inequality (optional extension)</h3>
+<p>Let p, q &gt; 1 with 1/p + 1/q = 1. For real vectors x and y:</p>
+<div class="formula">Σ|xᵢyᵢ| ≤ (Σ|xᵢ|<sup>p</sup>)<sup>1/p</sup> (Σ|yᵢ|<sup>q</sup>)<sup>1/q</sup></div>
+<p>For p = q = 2 this gives Cauchy–Schwarz, because |Σxᵢyᵢ| ≤ Σ|xᵢyᵢ|. The proof uses Young's inequality: for a, b ≥ 0,</p>
+<div class="formula">ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</div>
+<p>It is trivial if a or b is zero. Otherwise, ab = exp((1/p) ln a<sup>p</sup> + (1/q) ln b<sup>q</sup>), and since the exponential function is convex and 1/p + 1/q = 1, this is at most (1/p)a<sup>p</sup> + (1/q)b<sup>q</sup>.</p>
+<p>Now write ‖x‖<sub>p</sub> = (Σ|xᵢ|<sup>p</sup>)<sup>1/p</sup> and ‖y‖<sub>q</sub> = (Σ|yᵢ|<sup>q</sup>)<sup>1/q</sup>. If one of them is zero, that vector is zero and the inequality is immediate. Otherwise, let aᵢ = |xᵢ|/‖x‖<sub>p</sub> and bᵢ = |yᵢ|/‖y‖<sub>q</sub>. Young's inequality gives aᵢbᵢ ≤ aᵢ<sup>p</sup>/p + bᵢ<sup>q</sup>/q, and summing over i:</p>
+<div class="formula">Σaᵢbᵢ ≤ (1/p)Σaᵢ<sup>p</sup> + (1/q)Σbᵢ<sup>q</sup> = 1/p + 1/q = 1</div>
+<p>because Σaᵢ<sup>p</sup> = 1 and Σbᵢ<sup>q</sup> = 1. Multiplying by ‖x‖<sub>p</sub>‖y‖<sub>q</sub> gives Hölder's inequality.</p>
+
+<h2>4. Conclusion</h2>
+<p>In this homework I saw that the interarrival times of a Poisson process are exponential and that the time of the nth arrival follows a Gamma (Erlang) distribution. The simulation, built only from the definition of the process, agrees with these results. For the regression, I found that the quadratic R² is never smaller than the linear R², and that it equals the square of the Pearson correlation only when the fitted quadratic coefficient is zero. Finally, I proved the Cauchy–Schwarz inequality, which explains why |r| ≤ 1, and I added Hölder's inequality as an extension.</p>
+</main>
+<script>
+function gammaPdf(t,n,l){let f=1;for(let i=1;i<n;i++)f*=i;return t<0?0:l**n*t**(n-1)*Math.exp(-l*t)/f}
+function densityPlot(id,vals,l,n){
+ const c=document.getElementById(id),g=c.getContext('2d'),w=c.width,h=c.height,L=52,R=18,T=18,B=38;
+ g.clearRect(0,0,w,h);let mx=0;for(const v of vals)if(v>mx)mx=v;const end=Math.max(mx,(n+4*Math.sqrt(n))/l),bins=32,counts=Array(bins).fill(0),bw=end/bins;
+ vals.forEach(v=>counts[Math.min(bins-1,Math.floor(v/bw))]++);
+ const emp=counts.map(x=>x/(vals.length*bw));let ymax=Math.max(...emp);
+ for(let i=0;i<=200;i++)ymax=Math.max(ymax,gammaPdf(end*i/200,n,l));ymax*=1.15;
+ const px=x=>L+x/end*(w-L-R),py=y=>h-B-y/ymax*(h-T-B);
+ g.strokeStyle='#30363d';g.beginPath();g.moveTo(L,T);g.lineTo(L,h-B);g.lineTo(w-R,h-B);g.stroke();
+ g.fillStyle='#3fb950';emp.forEach((v,i)=>g.fillRect(px(i*bw)+1,py(v),Math.max(1,px((i+1)*bw)-px(i*bw)-2),h-B-py(v)));
+ g.strokeStyle='#58a6ff';g.lineWidth=3;g.beginPath();for(let i=0;i<=200;i++){let x=end*i/200,y=gammaPdf(x,n,l);i?g.lineTo(px(x),py(y)):g.moveTo(px(x),py(y))}g.stroke();
+ g.fillStyle='#8b949e';g.font='13px Arial';g.fillText('Time',w/2,h-8);g.fillText('Density',5,14);
+ g.fillStyle='#3fb950';g.fillRect(w-205,15,12,12);g.fillStyle='#e6edf3';g.fillText('Empirical',w-187,26);
+ g.strokeStyle='#58a6ff';g.beginPath();g.moveTo(w-105,21);g.lineTo(w-82,21);g.stroke();g.fillStyle='#e6edf3';g.fillText('Theory',w-76,26);
+}
+function runPoisson(){
+ const l=Number(document.getElementById('lambda').value),runs=Number(document.getElementById('runs').value),out=document.getElementById('poissonStats');
+ if(!(l>0)||!Number.isFinite(l)){out.textContent='Please enter a positive rate λ.';return}
+ if(!(runs>=500)||runs>30000){out.textContent='Choose between 500 and 30,000 paths.';return}
+ let inter=[],t1=[],t2=[],t3=[],si=0,s1=0,s2=0,s3=0,qi=0,q1=0,q2=0,q3=0;
+ const dt=0.002/l,p=l*dt;
+ for(let i=0;i<runs;i++){
+  let k=0,found=0,prev=0;
+  while(found<3){
+   k++;
+   if(Math.random()<p){
+    const t=k*dt,x=t-prev;prev=t;found++;
+    inter.push(x);si+=x;qi+=x*x;
+    if(found===1){t1.push(t);s1+=t;q1+=t*t}
+    if(found===2){t2.push(t);s2+=t;q2+=t*t}
+    if(found===3){t3.push(t);s3+=t;q3+=t*t}
+   }
+  }
+ }
+ const vr=(s,q,m)=>q/m-(s/m)**2,f4=x=>x.toFixed(4);
+ out.innerHTML='<b>Simulation:</b> λ = '+l+', paths = '+runs+', time step dt = '+dt.toFixed(5)+
+ '<br><b>Interarrival time:</b> mean, empirical '+f4(si/(3*runs))+'; theory '+f4(1/l)+' | variance, empirical '+f4(vr(si,qi,3*runs))+'; theory '+f4(1/l**2)+
+ '<br><b>T₁:</b> mean, empirical '+f4(s1/runs)+'; theory '+f4(1/l)+' | variance, empirical '+f4(vr(s1,q1,runs))+'; theory '+f4(1/l**2)+
+ '<br><b>T₂:</b> mean, empirical '+f4(s2/runs)+'; theory '+f4(2/l)+' | variance, empirical '+f4(vr(s2,q2,runs))+'; theory '+f4(2/l**2)+
+ '<br><b>T₃:</b> mean, empirical '+f4(s3/runs)+'; theory '+f4(3/l)+' | variance, empirical '+f4(vr(s3,q3,runs))+'; theory '+f4(3/l**2);
+ densityPlot('interCanvas',inter,l,1);
+ densityPlot('arrival1Canvas',t1,l,1);
+ densityPlot('arrival2Canvas',t2,l,2);
+ densityPlot('arrival3Canvas',t3,l,3);
+}
+function solve(A,b){
+ let n=b.length,M=A.map((r,i)=>r.concat(b[i]));
+ for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;
+ if(Math.abs(M[p][k])<1e-10)throw Error('Not enough distinct X values to fit this model.');
+ [M[k],M[p]]=[M[p],M[k]];let d=M[k][k];for(let j=k;j<=n;j++)M[k][j]/=d;
+ for(let i=0;i<n;i++)if(i!==k){let f=M[i][k];for(let j=k;j<=n;j++)M[i][j]-=f*M[k][j]}}
+ return M.map(r=>r[n])
+}
+function fit(data,d){
+ let n=data.length,my=data.reduce((s,p)=>s+p[1],0)/n,S=Array(2*d+1).fill(0),R=Array(d+1).fill(0);
+ data.forEach(([x,y])=>{for(let k=0;k<=2*d;k++)S[k]+=x**k;for(let k=0;k<=d;k++)R[k]+=x**k*y});
+ let A=Array.from({length:d+1},(_,i)=>Array.from({length:d+1},(_,j)=>S[i+j])),coef=solve(A,R);
+ let sse=data.reduce((s,[x,y])=>s+(y-coef.reduce((v,a,k)=>v+a*x**k,0))**2,0),sst=data.reduce((s,[x,y])=>s+(y-my)**2,0);
+ return {coef,r2:sst?1-sse/sst:NaN}
+}
+function rSquared(data){
+ let n=data.length,mx=data.reduce((s,p)=>s+p[0],0)/n,my=data.reduce((s,p)=>s+p[1],0)/n,xx=0,yy=0,xy=0;
+ data.forEach(([x,y])=>{xx+=(x-mx)**2;yy+=(y-my)**2;xy+=(x-mx)*(y-my)});
+ return xx&&yy?xy**2/(xx*yy):NaN
+}
+function fmt(x){return Number.isFinite(x)?x.toFixed(5):'undefined'}
+function regressionPlot(data,l,q){
+ const c=document.getElementById('regCanvas'),g=c.getContext('2d'),w=c.width,h=c.height,L=48,R=18,T=18,B=35;
+ g.clearRect(0,0,w,h);let xs=data.map(p=>p[0]),ys=data.map(p=>p[1]),xmin=Math.min(...xs)-.5,xmax=Math.max(...xs)+.5,pts=[];
+ for(let i=0;i<=200;i++){let x=xmin+(xmax-xmin)*i/200;pts.push([x,l[0]+l[1]*x,q[0]+q[1]*x+q[2]*x*x])}
+ let yy=ys.concat(pts.flatMap(p=>p.slice(1))),ymin=Math.min(...yy)-.5,ymax=Math.max(...yy)+.5,px=x=>L+(x-xmin)/(xmax-xmin)*(w-L-R),py=y=>h-B-(y-ymin)/(ymax-ymin)*(h-T-B);
+ g.strokeStyle='#30363d';g.beginPath();g.moveTo(L,T);g.lineTo(L,h-B);g.lineTo(w-R,h-B);g.stroke();
+ [[1,'#58a6ff'],[2,'#3fb950']].forEach(([k,col])=>{g.strokeStyle=col;g.lineWidth=3;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(px(p[0]),py(p[k])):g.moveTo(px(p[0]),py(p[k])));g.stroke()});
+ g.fillStyle='#e6edf3';data.forEach(([x,y])=>{g.beginPath();g.arc(px(x),py(y),5,0,Math.PI*2);g.fill()});
+ g.font='13px Arial';g.fillStyle='#58a6ff';g.fillText('Linear',w-155,18);g.fillStyle='#3fb950';g.fillText('Quadratic',w-85,18)
+}
+function calculateRegression(){
+ const out=document.getElementById('regResult');
+ try{
+ let data=document.getElementById('regData').value.trim().split(/\n+/).map((line,i)=>{let p=line.trim().split(/[,\s;]+/).filter(Boolean).map(Number);if(p.length!==2||!p.every(Number.isFinite))throw Error('Line '+(i+1)+' must contain two valid numbers, e.g. 1,2');return p});
+ if(data.length<3)throw Error('Enter at least three observations.');
+ let lin=fit(data,1),quad=fit(data,2),r2=rSquared(data),q=quad.coef;
+ out.innerHTML='<b>Linear:</b> ŷ = '+fmt(lin.coef[0])+' + ('+fmt(lin.coef[1])+')x<br><b>Linear R²:</b> '+fmt(lin.r2)+'<br><br><b>Quadratic:</b> ŷ = '+fmt(q[0])+' + ('+fmt(q[1])+')x + ('+fmt(q[2])+')x²<br><b>Quadratic R²:</b> '+fmt(quad.r2)+'<br><b>Pearson r(X,Y)²:</b> '+fmt(r2)+'<br><b>Comparison:</b> '+(Math.abs(quad.r2-r2)<1e-7?'The values are equal for this dataset.':'The values are different for this dataset.')+'<br><span class="small">For a quadratic model, R² is the squared correlation between observed Y and fitted Ŷ, not generally between X and Y.</span>';
+ regressionPlot(data,lin.coef,q)
+ }catch(e){out.textContent='Could not calculate: '+e.message}
+}
+function resetRegression(){document.getElementById('regData').value='-3,9\n-2,4\n-1,1\n0,0\n1,1\n2,4\n3,9';calculateRegression()}
+runPoisson();calculateRegression();
+</script></body></html>
