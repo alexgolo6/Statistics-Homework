@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homework 10 - Stochastic Processes, Poisson Limit and Inequalities</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.62 Arial,sans-serif}
+main{max-width:960px;margin:auto;padding:24px 16px 60px}.student{text-align:right;font:.92rem "Courier New",monospace;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px}
+.student b{color:var(--green)}.repo{text-align:right;margin:14px 0 20px}.repo a{color:var(--green);border:1px solid var(--green);padding:6px 14px;text-decoration:none;font:bold .9rem "Courier New",monospace}
+h1,h2{color:var(--green);font-family:"Courier New",monospace}h1{font-size:1.5rem}h2{font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:5px;margin-top:30px}
+h3{font-size:1rem;margin:22px 0 7px}p{margin:9px 0}code{color:#7ee787;background:var(--panel);padding:1px 4px}
+.panel,.formula,.result{background:var(--panel);border:1px solid var(--border);padding:13px 15px;margin:13px 0;border-radius:4px}
+.formula{border-left:3px solid var(--green);overflow-x:auto;font-family:"Courier New",monospace}.result b{color:var(--green)}
+.small{color:var(--muted);font-size:.88rem}button{font:inherit;color:var(--text);background:#238636;border:1px solid #238636;padding:8px 12px;cursor:pointer;font-weight:bold}
+button.secondary{background:var(--panel);border-color:var(--border)}input{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:8px;font:inherit;max-width:100%}
+label{display:block;color:var(--muted);font-size:.9rem;margin:7px 0 3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}table{border-collapse:collapse;width:100%;font-size:.9rem;margin:10px 0}
+td,th{border:1px solid var(--border);padding:7px 9px;text-align:left}th{color:var(--green);background:#111820}
+canvas{display:block;width:100%;height:300px;background:#0d1117;border:1px solid var(--border);margin:10px 0}
+.status{padding:10px 12px;background:var(--panel);border-left:3px solid var(--green);margin:12px 0}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:18px 12px 40px}h1{font-size:1.3rem}}
+</style></head><body><main>
+<div class="student">Student: <b>Alexandru Andrei Golosceapov</b> | Matricola: <b>2318384</b></div>
+<div class="repo"><a href="https://github.com/alexgolo6/Statistics-Homework" target="_blank" rel="noopener">Show GitHub repository</a></div>
+<h1>Homework 10: Stochastic Processes, Poisson Limit and Probability Inequalities</h1>
+<p>In this homework I compare two continuous-time stochastic processes, I derive the Poisson distribution as a limit of the multinomial model, and I prove Markov's and Chebyshev's inequalities.</p>
+
+<h2>1. Geometric Brownian Motion and Ornstein–Uhlenbeck process</h2>
+<p>Both models describe quantities that change randomly over time, but they behave differently. Geometric Brownian Motion (GBM) is often used for quantities that remain positive and can grow or decrease proportionally to their current value. The Ornstein–Uhlenbeck (OU) process is mean-reverting: it tends to move back toward a long-term average.</p>
+<h3>1.1 Geometric Brownian Motion (GBM)</h3>
+<p>A GBM process S(t) is defined by the stochastic differential equation:</p>
+<div class="formula">dS(t) = μS(t)dt + σS(t)dW(t)</div>
+<p>Here, μ is the drift, σ is the volatility, and W(t) is standard Brownian motion. For an initial value S(0) = S₀, its solution is:</p>
+<div class="formula">S(t) = S₀ exp[(μ − σ²/2)t + σW(t)]</div>
+<p>The exponential form means that S(t) is positive whenever S₀ is positive. Its expected value is E[S(t)] = S₀e<sup>μt</sup>. GBM does not have a fixed level that pulls the process back after a large increase or decrease.</p>
+<h3>1.2 Ornstein–Uhlenbeck (OU) process</h3>
+<p>The OU process is defined by:</p>
+<div class="formula">dX(t) = κ[θ − X(t)]dt + σdW(t)</div>
+<p>In this equation, θ is the long-term mean, κ is the speed of mean reversion (κ &gt; 0), and σ controls the random variation. If X(t) is above θ, the drift κ[θ − X(t)] is negative. If it is below θ, the drift is positive. This is why the process tends to return toward θ.</p>
+<p>For an initial value X(0) = X₀, its expected value and variance are:</p>
+<div class="formula">E[X(t)] = θ + (X₀ − θ)e<sup>−κt</sup><br>Var[X(t)] = σ²(1 − e<sup>−2κt</sup>)/(2κ)</div>
+<p>As time increases, the expected value approaches θ and the variance approaches σ²/(2κ). Unlike GBM, an OU process can take both positive and negative values.</p>
+<h3>1.3 Simulation and trajectory comparison</h3>
+<p>For the simulation, I use the exact time-step transitions for both models. This avoids the additional approximation error of a basic Euler simulation. The same number of time steps is used for both trajectories, but the random shocks are generated separately.</p>
+<div class="panel">
+<div class="grid">
+<div><label for="s0">GBM initial value S₀</label><input id="s0" type="number" value="5" step="0.5"></div>
+<div><label for="mu">GBM drift μ</label><input id="mu" type="number" value="0.08" step="0.01"></div>
+<div><label for="sig">Volatility σ (both)</label><input id="sig" type="number" value="0.25" min="0.01" step="0.01"></div>
+<div><label for="x0">OU initial value X₀</label><input id="x0" type="number" value="5" step="0.5"></div>
+<div><label for="theta">OU long-term mean θ</label><input id="theta" type="number" value="2" step="0.5"></div>
+<div><label for="kappa">OU reversion speed κ</label><input id="kappa" type="number" value="1.2" min="0.01" step="0.1"></div>
+</div>
+<p><button onclick="simulateProcesses()">Generate trajectories</button></p>
+<div id="processStats" class="result">Generate trajectories to see the final values and process behaviour.</div>
+<canvas id="processCanvas" width="900" height="330"></canvas>
+<p class="small">The two curves are shown on the same chart for comparison. Both processes start from 5 by default, so they fit on the same scale. If the initial values are very different, the process with the smaller values will look almost flat. They are still different quantities, so their levels should not be read as directly comparable measurements.</p>
+</div>
+<table><tr><th>Property</th><th>GBM</th><th>OU process</th></tr>
+<tr><td>Drift</td><td>μS(t), proportional to current value</td><td>κ[θ − X(t)], points toward θ</td></tr>
+<tr><td>Typical behaviour</td><td>Multiplicative growth with random fluctuations</td><td>Fluctuates around a long-term mean</td></tr>
+<tr><td>Values</td><td>Positive if S₀ &gt; 0</td><td>Can be positive or negative</td></tr>
+<tr><td>Long-term tendency</td><td>No fixed mean-reversion level</td><td>Mean approaches θ</td></tr></table>
+<div class="status">The main difference is the drift term. GBM's drift depends on the current level, while the OU drift changes direction depending on whether the process is above or below its long-term mean.</div>
+
+<h2>2. Poisson distribution as a limit of the Multinomial distribution</h2>
+<p>The multinomial distribution describes the numbers of outcomes in several categories after n independent trials. To obtain a Poisson limit, consider one rare category whose probability becomes smaller as n increases.</p>
+<h3>2.1 From a multinomial model to a binomial count</h3>
+<p>Suppose each of n trials has two possible outcomes: the event of interest, with probability pₙ = λ/n, or any other outcome, with probability 1 − λ/n. The two category counts have a multinomial distribution. The count Kₙ in the rare category is therefore Binomial(n, λ/n), with λ fixed and n increasing.</p>
+<div class="formula">P(Kₙ = k) = C(n,k)(λ/n)ᵏ(1 − λ/n)<sup>n−k</sup>, &nbsp; k = 0,...,n</div>
+<h3>2.2 Taking the limit</h3>
+<p>For a fixed non-negative integer k, rewrite the probability as:</p>
+<div class="formula">P(Kₙ = k) = [n(n−1)...(n−k+1)/nᵏ] · (λᵏ/k!) · (1 − λ/n)ⁿ · (1 − λ/n)<sup>−k</sup></div>
+<p>Now consider each factor as n tends to infinity, while λ and k remain fixed:</p>
+<div class="formula">[n(n−1)...(n−k+1)/nᵏ] → 1<br>(1 − λ/n)ⁿ → e<sup>−λ</sup><br>(1 − λ/n)<sup>−k</sup> → 1</div>
+<p>The first factor is equal to (1 − 1/n)(1 − 2/n)...(1 − (k−1)/n), a product of k terms that each tend to 1. The second is the standard limit (1 + x/n)ⁿ → eˣ with x = −λ. In the third, 1 − λ/n tends to 1 and the exponent k is fixed.</p>
+<p>Combining these limits gives:</p>
+<div class="formula">lim<sub>n→∞</sub> P(Kₙ = k) = e<sup>−λ</sup> λᵏ/k!</div>
+<p>This is exactly the probability mass function of a Poisson random variable with parameter λ. Therefore:</p>
+<div class="formula">Binomial(n, λ/n) → Poisson(λ), &nbsp; as n → ∞ with λ fixed.</div>
+<p>The binomial calculation is the two-category case of the multinomial model. I can also show the result directly for several rare categories. Suppose there are m categories with probabilities pᵢ = λᵢ/n, where each λᵢ is fixed, and one remaining category with probability 1 − (λ₁ + ... + λₘ)/n. Let Kᵢ be the count in rare category i, and let k₁, ..., kₘ be fixed non-negative integers. Writing K = k₁ + ... + kₘ and Λ = λ₁ + ... + λₘ, the multinomial probability is:</p>
+<div class="formula">P(K₁=k₁,...,Kₘ=kₘ) = [n!/(n−K)!] · ∏ᵢ[(λᵢ/n)<sup>kᵢ</sup>/kᵢ!] · [1−Λ/n]<sup>n−K</sup></div>
+<p>Taking n to infinity, the first factor divided by n<sup>K</sup> approaches 1, and [1−Λ/n]<sup>n−K</sup> approaches e<sup>−Λ</sup>. Therefore:</p>
+<div class="formula">lim P(K₁=k₁,...,Kₘ=kₘ) = e<sup>−Λ</sup> ∏ᵢ(λᵢ<sup>kᵢ</sup>/kᵢ!)<br>= ∏ᵢ[e<sup>−λᵢ</sup>λᵢ<sup>kᵢ</sup>/kᵢ!].</div>
+<p>This is the joint probability of independent Poisson random variables with parameters λ₁, ..., λₘ. Thus, the multinomial counts in the rare categories converge jointly to independent Poisson distributions.</p>
+<h3>2.3 Numerical illustration</h3>
+<p>The calculator below compares the exact binomial probability with the limiting Poisson probability for a selected value of k. Increase n while keeping λ fixed to see the approximation improve.</p>
+<div class="panel">
+<div class="grid">
+<div><label for="limitLambda">Fixed λ</label><input id="limitLambda" type="number" min="0.1" max="20" step="0.1" value="3"></div>
+<div><label for="limitN">Number of trials n</label><input id="limitN" type="number" min="10" max="100000" step="10" value="100"></div>
+<div><label for="limitK">Count k</label><input id="limitK" type="number" min="0" max="50" step="1" value="3"></div>
+</div>
+<p><button onclick="calculateLimit()">Compare probabilities</button></p>
+<div id="limitResult" class="result">Enter values and compare the binomial and Poisson probabilities.</div>
+</div>
+
+<h2>3. Markov's inequality</h2>
+<p>Markov's inequality gives an upper bound on the probability that a non-negative random variable is large, using only its expected value.</p>
+<div class="formula">If X ≥ 0 and a &gt; 0, then P(X ≥ a) ≤ E[X]/a.</div>
+<h3>3.1 Proof using an indicator function</h3>
+<p>For every outcome, the following pointwise inequality holds:</p>
+<div class="formula">X ≥ a · 1<sub>{X≥a}</sub></div>
+<p>The indicator 1<sub>{X≥a}</sub> equals 1 when X ≥ a and 0 otherwise. Taking expectations on both sides gives:</p>
+<div class="formula">E[X] ≥ aE[1<sub>{X≥a}</sub>] = aP(X ≥ a)</div>
+<p>Dividing by a, which is positive, proves Markov's inequality:</p>
+<div class="formula">P(X ≥ a) ≤ E[X]/a.</div>
+<p>For a discrete random variable with probability mass function p(x), the same argument can be written with sums. I drop the terms with x &lt; a (they are non-negative) and then replace x by the smaller number a in the remaining terms:</p>
+<div class="formula">E[X] = Σ x p(x) ≥ Σ<sub>x≥a</sub> x p(x) ≥ a Σ<sub>x≥a</sub> p(x) = aP(X ≥ a)</div>
+<h3>3.2 Extension to continuous distributions</h3>
+<p>The same argument works for a continuous non-negative random variable with density f. Its expectation is an integral. I drop the part from 0 to a, which is non-negative, and then replace x by a on the region x ≥ a:</p>
+<div class="formula">E[X] = ∫₀<sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> a f(x) dx = aP(X ≥ a).</div>
+<p>Thus, the result does not depend on whether the distribution is discrete or continuous. It only requires X to be non-negative (if E[X] is infinite, the bound is trivial).</p>
+
+<h2>4. Chebyshev's inequality</h2>
+<p>Chebyshev's inequality bounds the probability that a random variable differs from its mean by at least a specified distance. It uses the variance, which measures the spread around the mean.</p>
+<div class="formula">If E[X] = μ and Var(X) = σ² &lt; ∞, then for every ε &gt; 0:<br>P(|X − μ| ≥ ε) ≤ σ²/ε².</div>
+<h3>4.1 Proof using Markov's inequality</h3>
+<p>Consider the non-negative random variable (X − μ)². Apply Markov's inequality to it with threshold ε²:</p>
+<div class="formula">P(|X − μ| ≥ ε) = P((X − μ)² ≥ ε²)<br>≤ E[(X − μ)²]/ε²</div>
+<p>By the definition of variance, E[(X − μ)²] = Var(X) = σ². Therefore:</p>
+<div class="formula">P(|X − μ| ≥ ε) ≤ σ²/ε².</div>
+<p>This proves Chebyshev's inequality. It is valid for both discrete and continuous random variables, as long as the variance is finite.</p>
+<h3>4.2 Continuous-distribution form</h3>
+<p>If X has a probability density function f(x), the probability in the inequality can be written as an integral over the two tails:</p>
+<div class="formula">P(|X − μ| ≥ ε) = ∫<sub>−∞</sub><sup>μ−ε</sup> f(x)dx + ∫<sub>μ+ε</sub><sup>∞</sup> f(x)dx</div>
+<p>The proof above still works, because it applies Markov's inequality to the non-negative variable (X − μ)². I can also see it directly with the density: in the integral that defines the variance I keep only the two tails, where (x − μ)² ≥ ε²:</p>
+<div class="formula">σ² = ∫<sub>−∞</sub><sup>∞</sup> (x − μ)² f(x)dx ≥ ∫<sub>|x−μ|≥ε</sub> (x − μ)² f(x)dx ≥ ε² ∫<sub>|x−μ|≥ε</sub> f(x)dx = ε² P(|X − μ| ≥ ε)</div>
+<p>Dividing by ε² gives the same inequality.</p>
+<div class="status"><b>Relationship:</b> Chebyshev's inequality is a direct consequence of Markov's inequality. It is obtained by applying Markov to the squared distance from the mean.</div>
+
+<h2>5. Short conclusion</h2>
+<p>In this homework I saw that GBM and the OU process describe two different types of random behaviour: GBM allows multiplicative growth, while OU tends to return toward a long-term mean. I also showed that the multinomial model approaches the Poisson distribution when the number of trials increases and the probabilities of rare events decrease while their expected counts stay fixed. Markov's inequality gives a bound for large values of a non-negative random variable, and Chebyshev's inequality applies the same idea to deviations from the mean. The simulations illustrate the processes numerically, while the limits and inequalities are established by the proofs.</p>
+</main>
+<script>
+function randn(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function drawLines(canvas, series, yMin, yMax, xMax, xLabel){
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,L=62,R=18,T=18,B=42,pw=w-L-R,ph=h-T-B;
+ c.clearRect(0,0,w,h);c.font='13px Arial';c.fillStyle='#8b949e';c.strokeStyle='#30363d';c.lineWidth=1;
+ for(let i=0;i<=5;i++){let y=T+ph*i/5,val=yMax-(yMax-yMin)*i/5;c.beginPath();c.moveTo(L,y);c.lineTo(w-R,y);c.stroke();c.fillText(val.toFixed(1),8,y+4);}
+ for(let i=0;i<=5;i++){let x=L+pw*i/5;c.beginPath();c.moveTo(x,T);c.lineTo(x,T+ph);c.stroke();c.fillText((xMax*i/5).toFixed(1),x-8,h-16);}
+ series.forEach(s=>{c.strokeStyle=s.color;c.lineWidth=2;c.beginPath();s.values.forEach((v,i)=>{let x=L+pw*i/(s.values.length-1),y=T+ph*(yMax-v)/(yMax-yMin);if(i===0)c.moveTo(x,y);else c.lineTo(x,y);});c.stroke();});
+ let lx=L;series.forEach(s=>{c.fillStyle=s.color;c.fillRect(lx,T+2,18,3);c.fillStyle='#e6edf3';c.fillText(s.name,lx+24,T+8);lx+=Math.max(120,s.name.length*8+45);});
+ c.fillStyle='#8b949e';c.fillText(xLabel,w/2-25,h-3);
+}
+function simulateProcesses(){
+ const S0=+document.getElementById('s0').value,mu=+document.getElementById('mu').value,sigma=+document.getElementById('sig').value,X0=+document.getElementById('x0').value,theta=+document.getElementById('theta').value,kappa=+document.getElementById('kappa').value;
+ if(!(S0>0&&sigma>0&&kappa>0&&[S0,mu,sigma,X0,theta,kappa].every(Number.isFinite))){document.getElementById('processStats').textContent='Please enter valid values. S₀, σ and κ must be positive.';return;}
+ const steps=300,T=5,dt=T/steps,gbm=[S0],ou=[X0];let s=S0,x=X0;
+ for(let i=1;i<=steps;i++){let z1=randn(),z2=randn();s*=Math.exp((mu-.5*sigma*sigma)*dt+sigma*Math.sqrt(dt)*z1);let decay=Math.exp(-kappa*dt);x=theta+(x-theta)*decay+sigma*Math.sqrt((1-decay*decay)/(2*kappa))*z2;gbm.push(s);ou.push(x);}
+ let min=Math.min(...gbm,...ou),max=Math.max(...gbm,...ou),pad=(max-min)*.08||1;
+ drawLines(document.getElementById('processCanvas'),[{name:'GBM S(t)',values:gbm,color:'#58a6ff'},{name:'OU X(t)',values:ou,color:'#3fb950'}],min-pad,max+pad,T,'time');
+ document.getElementById('processStats').innerHTML='<b>Final GBM value:</b> '+s.toFixed(3)+' &nbsp; | &nbsp; <b>Final OU value:</b> '+x.toFixed(3)+'<br><b>OU long-term mean:</b> '+theta.toFixed(3)+' &nbsp; | &nbsp; <b>Time horizon:</b> '+T.toFixed(1);
+}
+function logFact(n){let s=0;for(let i=2;i<=n;i++)s+=Math.log(i);return s;}
+function binomProb(n,k,p){if(k<0||k>n||!Number.isInteger(k))return 0;if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(logFact(n)-logFact(k)-logFact(n-k)+k*Math.log(p)+(n-k)*Math.log1p(-p));}
+function poisProb(l,k){if(k<0||!Number.isInteger(k))return 0;return Math.exp(-l+k*Math.log(l)-logFact(k));}
+function calculateLimit(){
+ let l=+document.getElementById('limitLambda').value,n=Math.floor(+document.getElementById('limitN').value),k=Math.floor(+document.getElementById('limitK').value),el=document.getElementById('limitResult');
+ if(!(l>0&&n>=10&&l<n&&k>=0&&k<=n&&Number.isFinite(l+n+k))){el.textContent='Please use λ > 0, n ≥ 10 with n > λ, and an integer k between 0 and n.';return;}
+ let b=binomProb(n,k,l/n),p=poisProb(l,k),diff=Math.abs(b-p);
+ el.innerHTML='<b>Binomial probability:</b> '+b.toPrecision(8)+'<br><b>Poisson probability:</b> '+p.toPrecision(8)+'<br><b>Absolute difference:</b> '+diff.toExponential(4)+'<br><span class="small">With λ fixed, increasing n makes the binomial probability approach the Poisson probability for this fixed k.</span>';
+}
+simulateProcesses();calculateLimit();
+</script></body></html>
